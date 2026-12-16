@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Field, Notice } from "./Common.jsx";
+import Calendly from "./Calendly.jsx";
 
 export async function retail(route, method = "GET", fields) {
   const response = await fetch("/demo/retail/" + route, {
@@ -116,6 +117,10 @@ export default function RetailScheduling({ session, context }) {
   const [reservations, setReservations] = useState({});
   async function refresh() {
     const { features, calendars } = await retail("capabilities");
+    if (features.firmCalendarOnly) {
+      setData({ features, calendars });
+      return;
+    }
     const [tasks, reminders, pages, rules] = await Promise.all([
       retail("tasks"), retail("reminders"),
       features.bookingPages ? retail("booking-pages") : { items: [] },
@@ -135,10 +140,12 @@ export default function RetailScheduling({ session, context }) {
   const add = async (route, values) => { await retail(route, "POST", values); await refresh(); };
   if (!session.authenticated) return <Notice>Connect your FeraCal account to manage scheduling.</Notice>;
   if (!data) return <p role={error ? "alert" : "status"}>{error || "Loading scheduling tools…"}</p>;
+  if (data.features.firmCalendarOnly) return <Calendly retail={retail} key={session.instance} />;
   const preferred = calendar || context.calendar?.uuid;
   const selected = data.calendars.find(item => item.uuid === preferred)?.uuid || data.calendars[0]?.uuid || "";
   return <>
     {error && <p className="error" role="alert">{error}</p>}
+    {data.features.calendly && <Calendly retail={retail} key={session.instance} />}
     <section className="panel">
       <h2>Tasks</h2>
       <TaskForm add={add} />

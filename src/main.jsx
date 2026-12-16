@@ -35,12 +35,15 @@ const pages = [
   ["Contracts & boundaries", "book"],
 ];
 
+const callback = window.location.pathname === "/calendly/callback" ? new URLSearchParams(window.location.search) : null;
+if (callback) window.history.replaceState(null, "", "/");
+
 function App() {
   const [requestedInstance] = useState(() => {
     const instance = new URLSearchParams(window.location.search).get("instance");
     return uuidPattern.test(instance || "") ? instance : "";
   });
-  const [page, setPage] = useState(requestedInstance ? "Getting started" : "Calendar"),
+  const [page, setPage] = useState(callback ? "Scheduling tools" : requestedInstance ? "Getting started" : "Calendar"),
     [config, setConfig] = useState(null),
     [session, setSession] = useState({ authenticated: false }),
     [context, setContext] = useState({}),
@@ -51,7 +54,16 @@ function App() {
     setSession(await local("session"));
   }
   useEffect(() => {
-    Promise.all([local("config"), refresh()])
+    const connect = async () => {
+      if (!callback) return;
+      try {
+        if (!callback.get("code") || !callback.get("state")) throw Error("Authorization canceled");
+        await local("retail/calendly/complete", { code: callback.get("code"), state: callback.get("state") });
+      } catch {
+        setError("Calendly was not connected. Check your Studio session and try again.");
+      }
+    };
+    Promise.all([local("config"), connect().then(refresh)])
       .then(([c]) => setConfig({ ...c, instance: requestedInstance || c.instance }))
       .catch((e) => setError(e.message));
     const timer = setInterval(() => refresh().catch(() => {}), 30000);

@@ -182,7 +182,12 @@ export function createApp({ config, fetchImpl = fetch, now = Date.now } = {}) {
   }
   app.all(/^\/demo\/retail\/(.*)$/, async (req, res) => {
     const route = "/api/v1/retail/" + req.params[0];
-    const op = findRetailOperation(req.method, route);
+    // OAuth and consent operations stay out of the general API explorer.
+    const connector = new Set(["GET:calendly", "POST:calendly/start", "POST:calendly/complete",
+      "POST:calendly/enable", "POST:calendly/disconnect"]);
+    const op = connector.has(req.method + ":" + req.params[0])
+      ? { method: req.method, auth: "x-auth-token + instance" }
+      : findRetailOperation(req.method, route);
     if (!op) {
       return res.status(404).json({ message: "Calendar operation unavailable." });
     }

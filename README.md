@@ -34,6 +34,8 @@ Verified source defaults are FerAuth `http://localhost:10443`, Calendar REST `ht
 
 Calendar demonstration and CalDAV lab writes and cleanup are limited to records created in the current Studio session. Scheduling tools use the signed-in member's plan and permissions. Published booking links permit guests to read availability and reserve a time without signing in.
 
+The proxy cannot call the Matters API. When the Calendar API advertises a Calendly binding, Scheduling tools offers an explicit connection flow. The Calendar API and worker request approved Matters starts using a server-side assignment. For a firm account, Studio previews the individual calendar and role, then compares the proposed starts with the selected meeting after authorization. Applying hours and restoring the original schedule are separate actions. The sandbox callback is `http://localhost:4179/calendly/callback`. Use localhost throughout the session so the session cookie matches. See `docs/calendly.md` in the Calendar API repository for setup, data boundaries and disconnect behavior.
+
 ## Qualification
 
 ```powershell

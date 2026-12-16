@@ -10,6 +10,7 @@ const app = createApp();
 let vite;
 if (process.argv.includes("--production")) {
   app.use(express.static("dist"));
+  app.get("/calendly/callback", (_req, res) => res.sendFile(path.resolve("dist/index.html")));
   app.get(/^\/book\/[a-zA-Z0-9_-]{32}\/?$/, (_req, res) => res.sendFile(path.resolve("dist/index.html")));
 }
 else {
